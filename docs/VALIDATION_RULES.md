@@ -1,11 +1,17 @@
-# ads.txt / app-ads.txt バリデーションルール & テストカバレッジ
-
-> 生成日: 2026-02-17
-> 最終更新: 2026-02-17 (第3回更新)
-> 対象: IAB Tech Lab ads.txt v1.1 仕様 / app-ads.txt v1.0 仕様
-> 参考: adstxt.guru, IAB Reference Crawler, Google AdSense/AdManager ドキュメント
-
 ---
+title: ads.txt / app-ads.txt バリデーションルール & テストカバレッジ
+created: 2026-02-17
+updated: 2026-02-17
+spec:
+  - IAB Tech Lab ads.txt v1.1
+  - IAB Tech Lab app-ads.txt v1.0
+references:
+  - adstxt.guru
+  - IAB Reference Crawler
+  - Google AdSense/AdManager ドキュメント
+---
+
+# ads.txt / app-ads.txt バリデーションルール & テストカバレッジ
 
 ## 凡例
 
