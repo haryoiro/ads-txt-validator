@@ -1,10 +1,10 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 
-import { parse } from "./parser";
-import { validate } from "./validator";
-import { fix } from "./fixer";
-import { formatText, formatJson } from "./formatter";
-import { fetchContent } from "./fetcher";
+import { parse } from "./parser.js";
+import { validate } from "./validator.js";
+import { fix } from "./fixer.js";
+import { formatText, formatJson } from "./formatter.js";
+import { fetchContent } from "./fetcher.js";
 
 interface CliArgs {
   source?: string;
@@ -15,7 +15,8 @@ interface CliArgs {
 }
 
 function printHelp(): void {
-  console.log(`
+  console.log(
+    `
 Usage: ads-txt-validator <file-or-url> [options]
 
 Validate ads.txt or app-ads.txt files.
@@ -25,7 +26,8 @@ Options:
   --format <text|json>   Output format (default: text)
   --no-notices           Hide notices
   --help, -h             Show this help
-`.trim());
+`.trim(),
+  );
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -49,7 +51,7 @@ function parseArgs(argv: string[]): CliArgs {
       case "--format":
         i++;
         if (argv[i] === "json" || argv[i] === "text") {
-          args.format = argv[i];
+          args.format = argv[i] as "text" | "json";
         }
         break;
       case "--no-notices":
@@ -125,9 +127,7 @@ async function main(): Promise<void> {
       process.exit(result.valid ? 0 : 1);
     }
   } catch (err) {
-    console.error(
-      `Error: ${err instanceof Error ? err.message : String(err)}`,
-    );
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(2);
   }
 }

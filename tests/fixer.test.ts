@@ -9,9 +9,7 @@ function f(input: string) {
 describe("fixer", () => {
   test("valid file passes through unchanged", () => {
     const result = f("google.com, pub-123, DIRECT, f08c47fec0942fa0");
-    expect(result.output.trim()).toBe(
-      "google.com, pub-123, DIRECT, f08c47fec0942fa0",
-    );
+    expect(result.output.trim()).toBe("google.com, pub-123, DIRECT, f08c47fec0942fa0");
     expect(result.fixes).toHaveLength(0);
     expect(result.errors).toHaveLength(0);
   });
@@ -35,17 +33,13 @@ describe("fixer", () => {
       "google.com, pub-123, DIRECT\nadtech.com, 1, DIRECT\ngoogle.com, pub-123, DIRECT",
     );
     // 元の行順を維持、3行目が重複として除去
-    expect(result.output.trim()).toBe(
-      "google.com, pub-123, DIRECT\nadtech.com, 1, DIRECT",
-    );
+    expect(result.output.trim()).toBe("google.com, pub-123, DIRECT\nadtech.com, 1, DIRECT");
     expect(result.fixes).toHaveLength(1);
     expect(result.fixes[0].message).toContain("Removed duplicate");
   });
 
   test("detects duplicates after casing normalization", () => {
-    const result = f(
-      "Google.com, pub-123, direct\ngoogle.com, pub-123, DIRECT",
-    );
+    const result = f("Google.com, pub-123, direct\ngoogle.com, pub-123, DIRECT");
     const lines = result.output.trim().split("\n");
     // 片方だけ残る
     expect(lines).toHaveLength(1);
@@ -54,25 +48,15 @@ describe("fixer", () => {
 
   test("dedup keeps certAuthorityId version, removes bare version", () => {
     // certAuthorityId なしが先に来ても、ありの方が残る
-    const result = f(
-      "google.com, pub-1, DIRECT\ngoogle.com, pub-1, DIRECT, f08c47fec0942fa0",
-    );
-    expect(result.output.trim()).toBe(
-      "google.com, pub-1, DIRECT, f08c47fec0942fa0",
-    );
-    const dupFixes = result.fixes.filter((f) =>
-      f.message.includes("Removed duplicate"),
-    );
+    const result = f("google.com, pub-1, DIRECT\ngoogle.com, pub-1, DIRECT, f08c47fec0942fa0");
+    expect(result.output.trim()).toBe("google.com, pub-1, DIRECT, f08c47fec0942fa0");
+    const dupFixes = result.fixes.filter((f) => f.message.includes("Removed duplicate"));
     expect(dupFixes).toHaveLength(1);
   });
 
   test("dedup keeps certAuthorityId when it appears first", () => {
-    const result = f(
-      "google.com, pub-1, DIRECT, f08c47fec0942fa0\ngoogle.com, pub-1, DIRECT",
-    );
-    expect(result.output.trim()).toBe(
-      "google.com, pub-1, DIRECT, f08c47fec0942fa0",
-    );
+    const result = f("google.com, pub-1, DIRECT, f08c47fec0942fa0\ngoogle.com, pub-1, DIRECT");
+    expect(result.output.trim()).toBe("google.com, pub-1, DIRECT, f08c47fec0942fa0");
     expect(result.fixes).toHaveLength(1);
   });
 
@@ -107,11 +91,9 @@ describe("fixer", () => {
   });
 
   test("preserves original line order of records", () => {
-    const input = [
-      "zebra.com, 1, DIRECT",
-      "apple.com, 2, RESELLER",
-      "middle.com, 3, DIRECT",
-    ].join("\n");
+    const input = ["zebra.com, 1, DIRECT", "apple.com, 2, RESELLER", "middle.com, 3, DIRECT"].join(
+      "\n",
+    );
     const result = f(input);
     const lines = result.output.trim().split("\n");
     expect(lines[0]).toBe("zebra.com, 1, DIRECT");
@@ -156,11 +138,9 @@ describe("fixer", () => {
   });
 
   test("error lines are removed from output", () => {
-    const input = [
-      "google.com, pub-1, DIRECT",
-      "not-a-valid-line",
-      "adtech.com, 2, RESELLER",
-    ].join("\n");
+    const input = ["google.com, pub-1, DIRECT", "not-a-valid-line", "adtech.com, 2, RESELLER"].join(
+      "\n",
+    );
     const result = f(input);
     const lines = result.output.trim().split("\n");
     expect(lines).toHaveLength(2);
@@ -218,7 +198,11 @@ describe("fixer", () => {
   test("trailing dot domain is normalized", () => {
     const result = f("google.com., pub-1, DIRECT");
     expect(result.output.trim()).toBe("google.com, pub-1, DIRECT");
-    expect(result.fixes.some((fix) => fix.message.includes("domain casing") || fix.message.includes("→"))).toBe(true);
+    expect(
+      result.fixes.some(
+        (fix) => fix.message.includes("domain casing") || fix.message.includes("→"),
+      ),
+    ).toBe(true);
   });
 
   test("mixed: fixes what it can, errors on the rest, keeps order", () => {

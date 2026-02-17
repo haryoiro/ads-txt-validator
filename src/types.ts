@@ -59,12 +59,7 @@ export interface InvalidLine {
   reason: string;
 }
 
-export type ParsedLine =
-  | DataRecord
-  | VariableRecord
-  | CommentLine
-  | BlankLine
-  | InvalidLine;
+export type ParsedLine = DataRecord | VariableRecord | CommentLine | BlankLine | InvalidLine;
 
 // --- Diagnostics ---
 

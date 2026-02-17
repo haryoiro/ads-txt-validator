@@ -6,7 +6,7 @@ import type {
   CommentLine,
   BlankLine,
   InvalidLine,
-} from "./types";
+} from "./types.js";
 
 const VARIABLE_PATTERN = /^([a-zA-Z_]+)\s*=\s*(.*)$/;
 

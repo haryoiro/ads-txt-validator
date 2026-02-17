@@ -1,4 +1,4 @@
-import { Severity, type ValidationResult } from "./types";
+import { Severity, type ValidationResult } from "./types.js";
 
 const SEVERITY_LABEL: Record<Severity, string> = {
   [Severity.ERROR]: "ERROR  ",
@@ -10,10 +10,7 @@ export interface FormatOptions {
   includeNotices?: boolean;
 }
 
-export function formatText(
-  result: ValidationResult,
-  options: FormatOptions = {},
-): string {
+export function formatText(result: ValidationResult, options: FormatOptions = {}): string {
   const { includeNotices = true } = options;
   const lines: string[] = [];
 
@@ -40,9 +37,7 @@ export function formatText(
 
   lines.push("");
   const s = result.summary;
-  lines.push(
-    `Summary: ${s.totalLines} lines, ${s.dataRecords} records, ${s.variables} variables`,
-  );
+  lines.push(`Summary: ${s.totalLines} lines, ${s.dataRecords} records, ${s.variables} variables`);
 
   const counts: string[] = [];
   if (result.errors.length > 0)

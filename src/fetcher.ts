@@ -1,3 +1,5 @@
+import { readFile, access } from "node:fs/promises";
+
 export interface FetchWarning {
   message: string;
 }
@@ -44,9 +46,7 @@ export async function fetchContent(source: string): Promise<FetchResult> {
       );
     }
     if (!response.ok) {
-      throw new Error(
-        `Failed to fetch ${source}: ${response.status} ${response.statusText}`,
-      );
+      throw new Error(`Failed to fetch ${source}: ${response.status} ${response.statusText}`);
     }
 
     // Content-Type validation per IAB spec: must be text/plain
@@ -83,17 +83,17 @@ export async function fetchContent(source: string): Promise<FetchResult> {
     return { content: await response.text(), warnings };
   }
 
-  const file = Bun.file(source);
-  if (!(await file.exists())) {
+  try {
+    await access(source);
+  } catch {
     throw new Error(`File not found: ${source}`);
   }
-  return { content: await file.text(), warnings: [] };
+  const content = await readFile(source, "utf-8");
+  return { content, warnings: [] };
 }
 
 /** Simple root domain extraction (last two labels) */
 function getRootDomain(hostname: string): string {
   const parts = hostname.split(".");
-  return parts.length >= 2
-    ? parts.slice(-2).join(".")
-    : hostname;
+  return parts.length >= 2 ? parts.slice(-2).join(".") : hostname;
 }

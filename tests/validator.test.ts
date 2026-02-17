@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parse } from "../src/parser";
 import { validate } from "../src/validator";
-import { Severity } from "../src/types";
 
 function v(input: string) {
   return validate(parse(input));
@@ -9,9 +8,7 @@ function v(input: string) {
 
 describe("validator", () => {
   test("valid file has no errors", () => {
-    const result = v(
-      "google.com, pub-123, DIRECT, f08c47fec0942fa0\nCONTACT=admin@example.com",
-    );
+    const result = v("google.com, pub-123, DIRECT, f08c47fec0942fa0\nCONTACT=admin@example.com");
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
   });
@@ -42,9 +39,7 @@ describe("validator", () => {
   });
 
   test("duplicate records produce a warning", () => {
-    const result = v(
-      "google.com, pub-123, DIRECT\ngoogle.com, pub-123, DIRECT",
-    );
+    const result = v("google.com, pub-123, DIRECT\ngoogle.com, pub-123, DIRECT");
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0].message).toContain("Duplicate record");
   });
@@ -84,9 +79,7 @@ describe("validator", () => {
   });
 
   test("summary counts are correct", () => {
-    const result = v(
-      "# comment\n\ngoogle.com, pub-1, DIRECT\nCONTACT=test@example.com",
-    );
+    const result = v("# comment\n\ngoogle.com, pub-1, DIRECT\nCONTACT=test@example.com");
     expect(result.summary.totalLines).toBe(4);
     expect(result.summary.dataRecords).toBe(1);
     expect(result.summary.variables).toBe(1);
@@ -168,22 +161,14 @@ describe("validator", () => {
 
   // --- D41: Case-insensitive duplicate detection ---
   test("duplicates are detected case-insensitively on domain", () => {
-    const result = v(
-      "Google.com, pub-123, DIRECT\ngoogle.com, pub-123, DIRECT",
-    );
-    expect(result.warnings.some((w) => w.message.includes("Duplicate"))).toBe(
-      true,
-    );
+    const result = v("Google.com, pub-123, DIRECT\ngoogle.com, pub-123, DIRECT");
+    expect(result.warnings.some((w) => w.message.includes("Duplicate"))).toBe(true);
   });
 
   // --- D43: Duplicates with different certAuthorityId ---
   test("records with same domain/id/type but different certAuth are duplicates", () => {
-    const result = v(
-      "google.com, pub-1, DIRECT, aaa\ngoogle.com, pub-1, DIRECT, bbb",
-    );
-    expect(result.warnings.some((w) => w.message.includes("Duplicate"))).toBe(
-      true,
-    );
+    const result = v("google.com, pub-1, DIRECT, aaa\ngoogle.com, pub-1, DIRECT, bbb");
+    expect(result.warnings.some((w) => w.message.includes("Duplicate"))).toBe(true);
   });
 
   // --- V03: Multiple CONTACT is allowed ---
@@ -206,9 +191,7 @@ describe("validator", () => {
   });
 
   test("multiple INVENTORYPARTNERDOMAIN is allowed", () => {
-    const result = v(
-      "INVENTORYPARTNERDOMAIN=a.com\nINVENTORYPARTNERDOMAIN=b.com",
-    );
+    const result = v("INVENTORYPARTNERDOMAIN=a.com\nINVENTORYPARTNERDOMAIN=b.com");
     expect(result.errors).toHaveLength(0);
     expect(result.warnings).toHaveLength(0);
   });
@@ -407,19 +390,25 @@ describe("validator", () => {
   // --- D37: certAuthorityId hex format check ---
   test("non-hex certAuthorityId produces notice", () => {
     const result = v("unknown.com, pub-1, DIRECT, notahexvalue!!");
-    expect(result.notices.some((n) => n.message.includes("not a standard 16-character hex"))).toBe(true);
+    expect(result.notices.some((n) => n.message.includes("not a standard 16-character hex"))).toBe(
+      true,
+    );
   });
 
   test("valid 16-char hex certAuthorityId produces no format notice", () => {
     const result = v("unknown.com, pub-1, DIRECT, abcdef1234567890");
-    expect(result.notices.some((n) => n.message.includes("not a standard 16-character hex"))).toBe(false);
+    expect(result.notices.some((n) => n.message.includes("not a standard 16-character hex"))).toBe(
+      false,
+    );
   });
 
   // --- D39: certAuthorityId uppercase notice ---
   test("uppercase hex certAuthorityId produces notice", () => {
     const result = v("unknown.com, pub-1, DIRECT, F08C47FEC0942FA0");
     expect(result.notices.some((n) => n.message.includes("uppercase characters"))).toBe(true);
-    expect(result.notices.some((n) => n.message.includes("TAG IDs are typically lowercase"))).toBe(true);
+    expect(result.notices.some((n) => n.message.includes("TAG IDs are typically lowercase"))).toBe(
+      true,
+    );
   });
 
   // --- D42: Account type case-insensitive duplicate ---
@@ -441,7 +430,9 @@ describe("validator", () => {
 
   test("CONTACT with invalid format produces notice", () => {
     const result = v("CONTACT=just-a-string");
-    expect(result.notices.some((n) => n.message.includes("does not appear to be a valid email"))).toBe(true);
+    expect(
+      result.notices.some((n) => n.message.includes("does not appear to be a valid email")),
+    ).toBe(true);
   });
 
   // --- V16: MANAGERDOMAIN per-geography duplicate ---

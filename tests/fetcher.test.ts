@@ -9,9 +9,7 @@ describe("fetcher", () => {
   });
 
   test("throws on missing local file", async () => {
-    expect(fetchContent("tests/fixtures/nonexistent.txt")).rejects.toThrow(
-      "File not found",
-    );
+    expect(fetchContent("tests/fixtures/nonexistent.txt")).rejects.toThrow("File not found");
   });
 
   test("local file returns empty warnings array", async () => {

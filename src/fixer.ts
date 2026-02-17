@@ -1,9 +1,4 @@
-import {
-  Severity,
-  VariableName,
-  type Diagnostic,
-  type ParseResult,
-} from "./types";
+import { Severity, VariableName, type Diagnostic, type ParseResult } from "./types.js";
 
 const DOMAIN_PATTERN = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
 const VALID_VARIABLE_NAMES = new Set(Object.values(VariableName) as string[]);
@@ -79,9 +74,7 @@ export function fix(parsed: ParseResult): FixResult {
 
     if (DOMAIN_VARIABLES.has(v.name as VariableName)) {
       // MANAGERDOMAIN may have an optional country code suffix
-      const domainValue = v.name === VariableName.MANAGERDOMAIN
-        ? v.value.split(/\s+/)[0]
-        : v.value;
+      const domainValue = v.name === VariableName.MANAGERDOMAIN ? v.value.split(/\s+/)[0] : v.value;
       if (!isValidDomain(domainValue)) {
         errors.push({
           severity: Severity.ERROR,

@@ -66,7 +66,8 @@ describe("integration: real-world patterns", () => {
   });
 
   test("mixed line endings (CRLF, LF, CR) are handled", () => {
-    const content = "google.com, pub-1, DIRECT\r\nappnexus.com, 2, RESELLER\radtech.com, 3, DIRECT\nCONTACT=a@b.com\nOWNERDOMAIN=example.com";
+    const content =
+      "google.com, pub-1, DIRECT\r\nappnexus.com, 2, RESELLER\radtech.com, 3, DIRECT\nCONTACT=a@b.com\nOWNERDOMAIN=example.com";
     const parsed = parse(content);
     expect(parsed.records).toHaveLength(3);
     expect(parsed.variables).toHaveLength(2);
@@ -92,11 +93,11 @@ describe("integration: real-world patterns", () => {
       "OWNERDOMAIN=example.com",
       "",
       "Google.com, pub-1, direct, f08c47fec0942fa0",
-      "google.com, pub-1, DIRECT, f08c47fec0942fa0",  // duplicate after normalization
-      "invalid_domain, pub-2, DIRECT",                  // invalid domain
-      "adtech.com, , DIRECT",                           // missing account ID
+      "google.com, pub-1, DIRECT, f08c47fec0942fa0", // duplicate after normalization
+      "invalid_domain, pub-2, DIRECT", // invalid domain
+      "adtech.com, , DIRECT", // missing account ID
       "appnexus.com, 123, RESELLER, f5ab79cb980f11d1",
-      "not-a-valid-line",                                // malformed
+      "not-a-valid-line", // malformed
     ].join("\n");
 
     const result = f(content);
@@ -126,7 +127,9 @@ describe("integration: real-world patterns", () => {
   test("trailing comma empty certAuthorityId is flagged", () => {
     const content = "CONTACT=a@b.com\nOWNERDOMAIN=example.com\ngoogle.com, pub-1, DIRECT,";
     const result = v(content);
-    expect(result.warnings.some((w) => w.message.includes("Empty certification authority"))).toBe(true);
+    expect(result.warnings.some((w) => w.message.includes("Empty certification authority"))).toBe(
+      true,
+    );
   });
 
   test("account type typo gets suggestion", () => {
@@ -146,7 +149,8 @@ describe("integration: real-world patterns", () => {
   });
 
   test("FQDN trailing dot domain is valid but gets notice", () => {
-    const content = "CONTACT=a@b.com\nOWNERDOMAIN=example.com\ngoogle.com., pub-1, DIRECT, f08c47fec0942fa0";
+    const content =
+      "CONTACT=a@b.com\nOWNERDOMAIN=example.com\ngoogle.com., pub-1, DIRECT, f08c47fec0942fa0";
     const result = v(content);
     expect(result.valid).toBe(true);
     expect(result.notices.some((n) => n.message.includes("trailing dot"))).toBe(true);
@@ -162,7 +166,11 @@ describe("integration: real-world patterns", () => {
     ].join("\n");
     const result = v(content);
     // Duplicate USA, but JPN is fine
-    expect(result.warnings.some((w) => w.message.includes("Duplicate MANAGERDOMAIN") && w.message.includes("USA"))).toBe(true);
+    expect(
+      result.warnings.some(
+        (w) => w.message.includes("Duplicate MANAGERDOMAIN") && w.message.includes("USA"),
+      ),
+    ).toBe(true);
     expect(result.warnings.some((w) => w.message.includes("JPN"))).toBe(false);
   });
 
