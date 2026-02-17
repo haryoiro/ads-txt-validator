@@ -53,6 +53,19 @@ function parseLine(raw: string, lineNum: number): ParsedLine {
   const fields = trimmed.split(",").map((f) => f.trim());
 
   if (fields.length < 3 || fields.length > 4) {
+    // P19: Detect semicolon-separated fields and suggest comma
+    if (fields.length < 3) {
+      const semiFields = trimmed.split(";").map((f) => f.trim());
+      if (semiFields.length >= 3 && semiFields.length <= 4) {
+        return {
+          type: "invalid",
+          line: lineNum,
+          raw,
+          reason: "Fields appear to be separated by semicolons instead of commas",
+        } satisfies InvalidLine;
+      }
+    }
+
     return {
       type: "invalid",
       line: lineNum,
@@ -88,7 +101,10 @@ function parseLine(raw: string, lineNum: number): ParsedLine {
 }
 
 export function parse(content: string): ParseResult {
-  const rawLines = content.split(/\r?\n/);
+  // Strip UTF-8 BOM if present
+  const cleaned = content.charCodeAt(0) === 0xfeff ? content.slice(1) : content;
+  // Support all line ending styles: CRLF, LF, and CR-only
+  const rawLines = cleaned.split(/\r\n|\r|\n/);
   const lines: ParsedLine[] = [];
   const records: DataRecord[] = [];
   const variables: VariableRecord[] = [];

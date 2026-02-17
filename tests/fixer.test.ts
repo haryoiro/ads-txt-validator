@@ -190,6 +190,37 @@ describe("fixer", () => {
     expect(lines[0]).toContain("818f58666cabc936");
   });
 
+  test("MANAGERDOMAIN with country code is preserved", () => {
+    const result = f("MANAGERDOMAIN=manager.com USA");
+    expect(result.output).toContain("MANAGERDOMAIN=manager.com USA");
+    expect(result.errors).toHaveLength(0);
+  });
+
+  test("MANAGERDOMAIN with invalid domain is an error", () => {
+    const result = f("MANAGERDOMAIN=invalid USA");
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0].message).toContain("Invalid domain");
+  });
+
+  test("domain over 253 characters is rejected by fixer", () => {
+    const longDomain = ("a".repeat(62) + ".").repeat(4) + "com";
+    const result = f(`${longDomain}, pub-1, DIRECT`);
+    expect(result.errors).toHaveLength(1);
+  });
+
+  test("domain with label over 63 characters is rejected by fixer", () => {
+    const longLabel = "a".repeat(64) + ".com";
+    const result = f(`${longLabel}, pub-1, DIRECT`);
+    expect(result.errors).toHaveLength(1);
+  });
+
+  // --- D18: FQDN trailing dot is stripped by fixer ---
+  test("trailing dot domain is normalized", () => {
+    const result = f("google.com., pub-1, DIRECT");
+    expect(result.output.trim()).toBe("google.com, pub-1, DIRECT");
+    expect(result.fixes.some((fix) => fix.message.includes("domain casing") || fix.message.includes("→"))).toBe(true);
+  });
+
   test("mixed: fixes what it can, errors on the rest, keeps order", () => {
     const input = [
       "# ads.txt",

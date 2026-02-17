@@ -20,8 +20,18 @@ export interface FixResult {
   errors: Diagnostic[];
 }
 
+function normalizeDomain(value: string): string {
+  return value.endsWith(".") ? value.slice(0, -1) : value;
+}
+
 function isValidDomain(value: string): boolean {
-  return DOMAIN_PATTERN.test(value);
+  const domain = normalizeDomain(value);
+  if (!DOMAIN_PATTERN.test(domain)) return false;
+  if (domain.length > 253) return false;
+  for (const label of domain.split(".")) {
+    if (label.length > 63) return false;
+  }
+  return true;
 }
 
 interface NormalizedRecord {
@@ -67,15 +77,21 @@ export function fix(parsed: ParseResult): FixResult {
       continue;
     }
 
-    if (DOMAIN_VARIABLES.has(v.name as VariableName) && !isValidDomain(v.value)) {
-      errors.push({
-        severity: Severity.ERROR,
-        line: v.line,
-        message: `Invalid domain value for ${v.name}: '${v.value}' (cannot fix)`,
-        raw: v.raw,
-      });
-      removeLines.add(v.line);
-      continue;
+    if (DOMAIN_VARIABLES.has(v.name as VariableName)) {
+      // MANAGERDOMAIN may have an optional country code suffix
+      const domainValue = v.name === VariableName.MANAGERDOMAIN
+        ? v.value.split(/\s+/)[0]
+        : v.value;
+      if (!isValidDomain(domainValue)) {
+        errors.push({
+          severity: Severity.ERROR,
+          line: v.line,
+          message: `Invalid domain value for ${v.name}: '${domainValue}' (cannot fix)`,
+          raw: v.raw,
+        });
+        removeLines.add(v.line);
+        continue;
+      }
     }
 
     if (v.name === VariableName.OWNERDOMAIN) {
@@ -133,7 +149,7 @@ export function fix(parsed: ParseResult): FixResult {
       continue;
     }
 
-    const fixedDomain = domain.toLowerCase();
+    const fixedDomain = normalizeDomain(domain).toLowerCase();
 
     if (fixedDomain !== domain) {
       fixes.push({

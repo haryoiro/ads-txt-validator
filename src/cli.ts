@@ -80,7 +80,13 @@ async function main(): Promise<void> {
   }
 
   try {
-    const content = await fetchContent(args.source);
+    const { content, warnings: fetchWarnings } = await fetchContent(args.source);
+
+    // Show fetch warnings (Content-Type, redirects, etc.)
+    for (const w of fetchWarnings) {
+      console.error(`Warning: ${w.message}`);
+    }
+
     const parsed = parse(content);
 
     if (args.fixMode) {

@@ -1,0 +1,24 @@
+# Edge case test fixture
+# This file contains various edge cases for comprehensive testing
+
+# Valid records
+google.com, pub-1234567890, DIRECT, f08c47fec0942fa0
+appnexus.com, 1234, RESELLER, f5ab79cb980f11d1
+xn--n3h.com, pub-1, DIRECT
+ad-tech.com, 99, RESELLER
+
+# Variables
+CONTACT=adops@example.com
+CONTACT=https://example.com/contact?a=b&c=d
+SUBDOMAIN=news.example.com
+OWNERDOMAIN=example.com
+MANAGERDOMAIN=manager.com
+MANAGERDOMAIN=local-manager.com JPN
+INVENTORYPARTNERDOMAIN=partner.com
+INVENTORYPARTNERDOMAIN=other-partner.com
+
+# Domain casing (notice)
+Google.com, pub-999, DIRECT, f08c47fec0942fa0
+
+# Account type casing (notice)
+indexexchange.com, 55555, direct, 50b1c356f2c5c8fc
