@@ -1,0 +1,14 @@
+# File with various errors
+not-a-valid-line
+google.com, pub-123, PUBLISHER
+, pub-456, DIRECT
+google.com, , DIRECT
+OWNERDOMAIN=example.com
+OWNERDOMAIN=other.example.com
+UNKNOWNVAR=something
+google.com, pub-789, direct
+google.com, pub-789, DIRECT
+Google.com, pub-999, DIRECT
+SUBDOMAIN=not a valid domain
+CONTACT=
+too, many, fields, here, extra

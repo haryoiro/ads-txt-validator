@@ -1,0 +1,10 @@
+# This is a valid ads.txt file
+CONTACT=adops@example.com
+SUBDOMAIN=sub.example.com
+OWNERDOMAIN=example.com
+MANAGERDOMAIN=manager.example.com
+INVENTORYPARTNERDOMAIN=partner.example.com
+
+google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+adtech.com, 98765, RESELLER
+indexexchange.com, 12345, DIRECT # inline comment
